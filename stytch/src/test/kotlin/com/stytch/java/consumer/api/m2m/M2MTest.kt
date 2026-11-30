@@ -41,6 +41,7 @@ internal class M2MTest {
     private lateinit var jwksClient: HttpsJwks
     private lateinit var jwtNoScopes: String
     private lateinit var jwtWithScopes: String
+    private lateinit var jwtWithSessionClaim: String
     private val projectId = "project-test-00000000-0000-0000-0000-000000000000"
     private val mainThreadSurrogate = newSingleThreadContext("UI thread")
 
@@ -87,6 +88,26 @@ internal class M2MTest {
                                 audience = listOf(projectId)
                                 subject = "user-live-fde03dd1-fff7-4b3c-9b31-ead3fbc224de"
                                 setClaim("scope", "read:user write:user")
+                                setExpirationTimeMinutesInTheFuture(5F)
+                                setGeneratedJwtId()
+                                setIssuedAtToNow()
+                                setNotBeforeMinutesInThePast(0F)
+                            }.toJson()
+                    key = rsaJsonWebKey.privateKey
+                    keyIdHeaderValue = rsaJsonWebKey.keyId
+                    algorithmHeaderValue = AlgorithmIdentifiers.RSA_USING_SHA256
+                }.compactSerialization
+        jwtWithSessionClaim =
+            JsonWebSignature()
+                .apply {
+                    payload =
+                        JwtClaims()
+                            .apply {
+                                issuer = "stytch.com/$projectId"
+                                audience = listOf(projectId)
+                                subject = "user-live-fde03dd1-fff7-4b3c-9b31-ead3fbc224de"
+                                setClaim("scope", "read:user write:user")
+                                setClaim("https://stytch.com/session", mapOf("id" to "session-test-123"))
                                 setExpirationTimeMinutesInTheFuture(5F)
                                 setGeneratedJwtId()
                                 setIssuedAtToNow()
@@ -158,6 +179,21 @@ internal class M2MTest {
                     ),
                 )
             require(result is StytchResult.Success)
+        }
+
+    @Test
+    fun `authenticateToken rejects a session JWT even when it has valid scopes`() =
+        runTest {
+            val result =
+                m2m.authenticateToken(
+                    AuthenticateTokenRequest(
+                        accessToken = jwtWithSessionClaim,
+                        requiredScopes = listOf("read:user"),
+                        maxTokenAgeSeconds = 5000,
+                    ),
+                )
+            require(result is StytchResult.Error)
+            assert(result.exception.reason is JWTException.JwtSessionToken)
         }
 
     @Test

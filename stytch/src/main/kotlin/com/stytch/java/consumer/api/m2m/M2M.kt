@@ -211,6 +211,10 @@ internal class M2MImpl(
                                 maxTokenAgeSeconds = data.maxTokenAgeSeconds,
                             ),
                     )
+                // Session JWTs are signed with the same keys as M2M tokens.
+                if (jwtClaims.payload.claimsMap.containsKey("https://stytch.com/session")) {
+                    throw JWTException.JwtSessionToken
+                }
                 val scopeString = jwtClaims.customClaims["scope"] as? String
                 val scopes = scopeString?.split(" ") ?: emptyList()
                 if (!data.requiredScopes.isNullOrEmpty()) {
@@ -228,6 +232,8 @@ internal class M2MImpl(
             } catch (e: JWTException.JwtMissingAction) {
                 StytchResult.Error(StytchException.Critical(e))
             } catch (e: JWTException.JwtMissingScope) {
+                StytchResult.Error(StytchException.Critical(e))
+            } catch (e: JWTException.JwtSessionToken) {
                 StytchResult.Error(StytchException.Critical(e))
             } catch (e: Exception) {
                 StytchResult.Error(StytchException.Critical(JWTException.JwtError(e)))

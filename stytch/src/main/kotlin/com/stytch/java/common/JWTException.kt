@@ -30,4 +30,8 @@ public sealed class JWTException(
     ) : JWTException(
             reason = "Missing required scope: $missingScope",
         )
+
+    public object JwtSessionToken : JWTException(
+        reason = "Token is a session JWT, not an M2M token",
+    )
 }
