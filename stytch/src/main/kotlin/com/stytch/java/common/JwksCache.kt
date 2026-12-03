@@ -1,5 +1,6 @@
 package com.stytch.java.common
 
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -31,6 +32,7 @@ internal class JwksCache(
     }
 
     init {
+        RequestPath.validate(location.substringAfter("://").dropWhile { it != '/' })
         httpsJwks.apply {
             // Fallback cache duration if no cache-control headers (Stytch returns max-age=900)
             setDefaultCacheDuration(DEFAULT_CACHE_DURATION_SECONDS)

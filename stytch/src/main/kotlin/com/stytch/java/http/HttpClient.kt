@@ -63,8 +63,9 @@ internal class HttpClient(
     internal fun buildUrl(
         path: String,
         params: Map<String, Any> = emptyMap(),
-    ): HttpUrl =
-        "$baseUrl$path"
+    ): HttpUrl {
+        RequestPath.validate(path)
+        return "$baseUrl$path"
             .toHttpUrl()
             .newBuilder()
             .apply {
@@ -72,6 +73,7 @@ internal class HttpClient(
                     addQueryParameter(key, value.toString())
                 }
             }.build()
+    }
 
     internal inline fun <reified T> mapResponseToClass(
         response: Response,
