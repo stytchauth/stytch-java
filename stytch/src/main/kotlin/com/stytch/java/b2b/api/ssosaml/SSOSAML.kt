@@ -25,6 +25,7 @@ import com.stytch.java.b2b.models.ssosaml.UpdateConnectionResponse
 import com.stytch.java.common.InstantAdapter
 import com.stytch.java.common.StytchResult
 import com.stytch.java.http.HttpClient
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -222,7 +223,7 @@ internal class SAMLImpl(
             }
 
             val asJson = moshi.adapter(CreateConnectionRequest::class.java).toJson(data)
-            httpClient.post("/v1/b2b/sso/saml/${data.organizationId}", asJson, headers)
+            httpClient.post("/v1/b2b/sso/saml/${RequestPath.encodeParam(data.organizationId)}", asJson, headers)
         }
 
     override fun createConnection(
@@ -254,7 +255,13 @@ internal class SAMLImpl(
             }
 
             val asJson = moshi.adapter(UpdateConnectionRequest::class.java).toJson(data)
-            httpClient.put("/v1/b2b/sso/saml/${data.organizationId}/connections/${data.connectionId}", asJson, headers)
+            httpClient.put(
+                "/v1/b2b/sso/saml/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/connections/${RequestPath.encodeParam(data.connectionId)}",
+                asJson,
+                headers,
+            )
         }
 
     override fun updateConnection(
@@ -286,7 +293,13 @@ internal class SAMLImpl(
             }
 
             val asJson = moshi.adapter(UpdateByURLRequest::class.java).toJson(data)
-            httpClient.put("/v1/b2b/sso/saml/${data.organizationId}/connections/${data.connectionId}/url", asJson, headers)
+            httpClient.put(
+                "/v1/b2b/sso/saml/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/connections/${RequestPath.encodeParam(data.connectionId)}/url",
+                asJson,
+                headers,
+            )
         }
 
     override fun updateByURL(
@@ -318,7 +331,11 @@ internal class SAMLImpl(
             }
 
             httpClient.delete(
-                "/v1/b2b/sso/saml/${data.organizationId}/connections/${data.connectionId}/verification_certificates/${data.certificateId}",
+                "/v1/b2b/sso/saml/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/connections/${RequestPath.encodeParam(
+                    data.connectionId,
+                )}/verification_certificates/${RequestPath.encodeParam(data.certificateId)}",
                 headers,
             )
         }
@@ -352,7 +369,11 @@ internal class SAMLImpl(
             }
 
             httpClient.delete(
-                "/v1/b2b/sso/saml/${data.organizationId}/connections/${data.connectionId}/encryption_private_keys/${data.privateKeyId}",
+                "/v1/b2b/sso/saml/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/connections/${RequestPath.encodeParam(
+                    data.connectionId,
+                )}/encryption_private_keys/${RequestPath.encodeParam(data.privateKeyId)}",
                 headers,
             )
         }

@@ -26,6 +26,7 @@ import com.stytch.java.b2b.models.sso.GetConnectionsResponse
 import com.stytch.java.common.InstantAdapter
 import com.stytch.java.common.StytchResult
 import com.stytch.java.http.HttpClient
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -188,7 +189,7 @@ internal class SSOImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/sso/${data.organizationId}", asMap, headers)
+            httpClient.get("/v1/b2b/sso/${RequestPath.encodeParam(data.organizationId)}", asMap, headers)
         }
 
     override fun getConnections(
@@ -219,7 +220,10 @@ internal class SSOImpl(
                 headers = methodOptions.addHeaders(headers)
             }
 
-            httpClient.delete("/v1/b2b/sso/${data.organizationId}/connections/${data.connectionId}", headers)
+            httpClient.delete(
+                "/v1/b2b/sso/${RequestPath.encodeParam(data.organizationId)}/connections/${RequestPath.encodeParam(data.connectionId)}",
+                headers,
+            )
         }
 
     override fun deleteConnection(

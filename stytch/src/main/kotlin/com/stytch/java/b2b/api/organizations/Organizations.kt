@@ -37,6 +37,7 @@ import com.stytch.java.b2b.models.organizations.UpdateResponse
 import com.stytch.java.common.InstantAdapter
 import com.stytch.java.common.StytchResult
 import com.stytch.java.http.HttpClient
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -329,7 +330,7 @@ internal class OrganizationsImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/organizations/${data.organizationId}", asMap, headers)
+            httpClient.get("/v1/b2b/organizations/${RequestPath.encodeParam(data.organizationId)}", asMap, headers)
         }
 
     override fun get(
@@ -357,7 +358,7 @@ internal class OrganizationsImpl(
             }
 
             val asJson = moshi.adapter(UpdateRequest::class.java).toJson(data)
-            httpClient.put("/v1/b2b/organizations/${data.organizationId}", asJson, headers)
+            httpClient.put("/v1/b2b/organizations/${RequestPath.encodeParam(data.organizationId)}", asJson, headers)
         }
 
     override fun update(
@@ -388,7 +389,7 @@ internal class OrganizationsImpl(
                 headers = methodOptions.addHeaders(headers)
             }
 
-            httpClient.delete("/v1/b2b/organizations/${data.organizationId}", headers)
+            httpClient.delete("/v1/b2b/organizations/${RequestPath.encodeParam(data.organizationId)}", headers)
         }
 
     override fun delete(
@@ -439,7 +440,7 @@ internal class OrganizationsImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/organizations/${data.organizationId}/metrics", asMap, headers)
+            httpClient.get("/v1/b2b/organizations/${RequestPath.encodeParam(data.organizationId)}/metrics", asMap, headers)
         }
 
     override fun metrics(
@@ -470,7 +471,7 @@ internal class OrganizationsImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/organizations/${data.organizationId}/connected_apps", asMap, headers)
+            httpClient.get("/v1/b2b/organizations/${RequestPath.encodeParam(data.organizationId)}/connected_apps", asMap, headers)
         }
 
     override fun connectedApps(
@@ -505,7 +506,13 @@ internal class OrganizationsImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/organizations/${data.organizationId}/connected_apps/${data.connectedAppId}", asMap, headers)
+            httpClient.get(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/connected_apps/${RequestPath.encodeParam(data.connectedAppId)}",
+                asMap,
+                headers,
+            )
         }
 
     override fun getConnectedApp(
@@ -536,7 +543,7 @@ internal class OrganizationsImpl(
                 headers = methodOptions.addHeaders(headers)
             }
 
-            httpClient.delete("/v1/b2b/organizations/${data.organizationId}/external_id", headers)
+            httpClient.delete("/v1/b2b/organizations/${RequestPath.encodeParam(data.organizationId)}/external_id", headers)
         }
 
     override fun deleteExternalId(

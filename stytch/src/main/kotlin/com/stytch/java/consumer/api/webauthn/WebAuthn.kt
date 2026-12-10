@@ -24,6 +24,7 @@ import com.stytch.java.consumer.models.webauthn.RegisterStartResponse
 import com.stytch.java.consumer.models.webauthn.UpdateRequest
 import com.stytch.java.consumer.models.webauthn.UpdateResponse
 import com.stytch.java.http.HttpClient
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -352,7 +353,7 @@ internal class WebAuthnImpl(
             var headers = emptyMap<String, String>()
 
             val asJson = moshi.adapter(UpdateRequest::class.java).toJson(data)
-            httpClient.put("/v1/webauthn/${data.webauthnRegistrationId}", asJson, headers)
+            httpClient.put("/v1/webauthn/${RequestPath.encodeParam(data.webauthnRegistrationId)}", asJson, headers)
         }
 
     override fun update(
@@ -377,7 +378,11 @@ internal class WebAuthnImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/webauthn/credentials/${data.userId}/${data.domain}", asMap, headers)
+            httpClient.get(
+                "/v1/webauthn/credentials/${RequestPath.encodeParam(data.userId)}/${RequestPath.encodeParam(data.domain)}",
+                asMap,
+                headers,
+            )
         }
 
     override fun listCredentials(

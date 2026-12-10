@@ -138,6 +138,32 @@ internal class RequestPathTest {
         }
 
     @Test
+    fun `generated endpoints percent-encode path parameters`() =
+        runTest {
+            val users = UsersImpl(httpClient, scope)
+            server.enqueue(MockResponse().setResponseCode(200).setBody("{}"))
+            users.delete(UserDeleteRequest(userId = "a b+c@d\"e'f<g>h&i~j"))
+            assertEquals("/v1/users/a%20b%2Bc%40d%22e%27f%3Cg%3Eh%26i~j", server.takeRequest().path)
+
+            server.enqueue(MockResponse().setResponseCode(200).setBody("{}"))
+            users.get(UserGetRequest(userId = "ü-test"))
+            assertEquals("/v1/users/%C3%BC-test", server.takeRequest().requestUrl?.encodedPath)
+        }
+
+    @Test
+    fun `generated endpoints reject path parameters that span segments`() {
+        val members = MembersImpl(httpClient, scope)
+        listOf("organization-test-1/members/member-test-2", "", "a\\b").forEach { id ->
+            assertThrows(id, IllegalArgumentException::class.java) {
+                runBlocking {
+                    members.delete(MemberDeleteRequest(organizationId = id, memberId = "member-test-2"), null)
+                }
+            }
+        }
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
     fun `jwks location is validated`() {
         JwksCache("https://test.stytch.com/v1/sessions/jwks/project-test-123", scope)
         assertThrows(IllegalArgumentException::class.java) {

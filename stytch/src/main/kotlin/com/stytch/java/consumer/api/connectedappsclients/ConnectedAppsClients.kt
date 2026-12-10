@@ -24,6 +24,7 @@ import com.stytch.java.consumer.models.connectedappsclients.SearchResponse
 import com.stytch.java.consumer.models.connectedappsclients.UpdateRequest
 import com.stytch.java.consumer.models.connectedappsclients.UpdateResponse
 import com.stytch.java.http.HttpClient
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -157,7 +158,7 @@ internal class ClientsImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/connected_apps/clients/${data.clientId}", asMap, headers)
+            httpClient.get("/v1/connected_apps/clients/${RequestPath.encodeParam(data.clientId)}", asMap, headers)
         }
 
     override fun get(
@@ -179,7 +180,7 @@ internal class ClientsImpl(
             var headers = emptyMap<String, String>()
 
             val asJson = moshi.adapter(UpdateRequest::class.java).toJson(data)
-            httpClient.put("/v1/connected_apps/clients/${data.clientId}", asJson, headers)
+            httpClient.put("/v1/connected_apps/clients/${RequestPath.encodeParam(data.clientId)}", asJson, headers)
         }
 
     override fun update(
@@ -200,7 +201,7 @@ internal class ClientsImpl(
         withContext(Dispatchers.IO) {
             var headers = emptyMap<String, String>()
 
-            httpClient.delete("/v1/connected_apps/clients/${data.clientId}", headers)
+            httpClient.delete("/v1/connected_apps/clients/${RequestPath.encodeParam(data.clientId)}", headers)
         }
 
     override fun delete(
