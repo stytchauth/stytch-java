@@ -37,20 +37,32 @@ private fun createHttpClient(
         .readTimeout(ONE_HUNDRED_TWENTY, TimeUnit.SECONDS)
         .writeTimeout(ONE_HUNDRED_TWENTY, TimeUnit.SECONDS)
         .connectTimeout(ONE_HUNDRED_TWENTY, TimeUnit.SECONDS)
-        .addNetworkInterceptor {
-            it.proceed(
-                it
-                    .request()
+        .addNetworkInterceptor { chain ->
+            val request = chain.request()
+            val builder =
+                request
                     .newBuilder()
                     // OkHttp is adding a charset to the content-type which is rejected by the API
                     // see: https://github.com/square/okhttp/issues/3081
                     .header("Content-Type", "application/json")
                     .header("User-Agent", SDK_NAME)
-                    .header("Authorization", credentials)
-                    .build(),
-            )
+            // Network interceptors also run for each redirect, so compare against the URL the call was made for.
+            if (request.url.hasSameOrigin(chain.call().request().url)) {
+                builder.header("Authorization", credentials)
+            } else {
+                builder.removeHeader("Authorization")
+                request.headers
+                    .names()
+                    .filter { it.startsWith(MEMBER_HEADER_PREFIX, ignoreCase = true) }
+                    .forEach { builder.removeHeader(it) }
+            }
+            chain.proceed(builder.build())
         }.build()
 }
+
+private const val MEMBER_HEADER_PREFIX = "X-Stytch-Member-"
+
+private fun HttpUrl.hasSameOrigin(other: HttpUrl): Boolean = scheme == other.scheme && host == other.host && port == other.port
 
 internal class HttpClient(
     private val baseUrl: String,
