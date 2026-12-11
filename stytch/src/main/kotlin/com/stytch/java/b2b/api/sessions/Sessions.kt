@@ -38,6 +38,7 @@ import com.stytch.java.common.StytchResult
 import com.stytch.java.common.StytchSessionClaim
 import com.stytch.java.common.parseJWTClaims
 import com.stytch.java.http.HttpClient
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -727,7 +728,7 @@ internal class SessionsImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/sessions/jwks/${data.projectId}", asMap, headers)
+            httpClient.get("/v1/b2b/sessions/jwks/${RequestPath.encodeParam(data.projectId)}", asMap, headers)
         }
 
     override fun getJWKS(

@@ -46,6 +46,7 @@ import com.stytch.java.consumer.models.users.SearchResponse
 import com.stytch.java.consumer.models.users.UpdateRequest
 import com.stytch.java.consumer.models.users.UpdateResponse
 import com.stytch.java.http.HttpClient
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -509,7 +510,7 @@ internal class UsersImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/users/${data.userId}", asMap, headers)
+            httpClient.get("/v1/users/${RequestPath.encodeParam(data.userId)}", asMap, headers)
         }
 
     override fun get(
@@ -553,7 +554,7 @@ internal class UsersImpl(
             var headers = emptyMap<String, String>()
 
             val asJson = moshi.adapter(UpdateRequest::class.java).toJson(data)
-            httpClient.put("/v1/users/${data.userId}", asJson, headers)
+            httpClient.put("/v1/users/${RequestPath.encodeParam(data.userId)}", asJson, headers)
         }
 
     override fun update(
@@ -575,7 +576,7 @@ internal class UsersImpl(
             var headers = emptyMap<String, String>()
 
             val asJson = moshi.adapter(ExchangePrimaryFactorRequest::class.java).toJson(data)
-            httpClient.put("/v1/users/${data.userId}/exchange_primary_factor", asJson, headers)
+            httpClient.put("/v1/users/${RequestPath.encodeParam(data.userId)}/exchange_primary_factor", asJson, headers)
         }
 
     override fun exchangePrimaryFactor(
@@ -598,7 +599,7 @@ internal class UsersImpl(
         withContext(Dispatchers.IO) {
             var headers = emptyMap<String, String>()
 
-            httpClient.delete("/v1/users/${data.userId}", headers)
+            httpClient.delete("/v1/users/${RequestPath.encodeParam(data.userId)}", headers)
         }
 
     override fun delete(
@@ -619,7 +620,7 @@ internal class UsersImpl(
         withContext(Dispatchers.IO) {
             var headers = emptyMap<String, String>()
 
-            httpClient.delete("/v1/users/emails/${data.emailId}", headers)
+            httpClient.delete("/v1/users/emails/${RequestPath.encodeParam(data.emailId)}", headers)
         }
 
     override fun deleteEmail(
@@ -640,7 +641,7 @@ internal class UsersImpl(
         withContext(Dispatchers.IO) {
             var headers = emptyMap<String, String>()
 
-            httpClient.delete("/v1/users/phone_numbers/${data.phoneId}", headers)
+            httpClient.delete("/v1/users/phone_numbers/${RequestPath.encodeParam(data.phoneId)}", headers)
         }
 
     override fun deletePhoneNumber(
@@ -663,7 +664,7 @@ internal class UsersImpl(
         withContext(Dispatchers.IO) {
             var headers = emptyMap<String, String>()
 
-            httpClient.delete("/v1/users/webauthn_registrations/${data.webauthnRegistrationId}", headers)
+            httpClient.delete("/v1/users/webauthn_registrations/${RequestPath.encodeParam(data.webauthnRegistrationId)}", headers)
         }
 
     override fun deleteWebAuthnRegistration(
@@ -688,7 +689,7 @@ internal class UsersImpl(
         withContext(Dispatchers.IO) {
             var headers = emptyMap<String, String>()
 
-            httpClient.delete("/v1/users/biometric_registrations/${data.biometricRegistrationId}", headers)
+            httpClient.delete("/v1/users/biometric_registrations/${RequestPath.encodeParam(data.biometricRegistrationId)}", headers)
         }
 
     override fun deleteBiometricRegistration(
@@ -711,7 +712,7 @@ internal class UsersImpl(
         withContext(Dispatchers.IO) {
             var headers = emptyMap<String, String>()
 
-            httpClient.delete("/v1/users/totps/${data.totpId}", headers)
+            httpClient.delete("/v1/users/totps/${RequestPath.encodeParam(data.totpId)}", headers)
         }
 
     override fun deleteTOTP(
@@ -732,7 +733,7 @@ internal class UsersImpl(
         withContext(Dispatchers.IO) {
             var headers = emptyMap<String, String>()
 
-            httpClient.delete("/v1/users/crypto_wallets/${data.cryptoWalletId}", headers)
+            httpClient.delete("/v1/users/crypto_wallets/${RequestPath.encodeParam(data.cryptoWalletId)}", headers)
         }
 
     override fun deleteCryptoWallet(
@@ -755,7 +756,7 @@ internal class UsersImpl(
         withContext(Dispatchers.IO) {
             var headers = emptyMap<String, String>()
 
-            httpClient.delete("/v1/users/passwords/${data.passwordId}", headers)
+            httpClient.delete("/v1/users/passwords/${RequestPath.encodeParam(data.passwordId)}", headers)
         }
 
     override fun deletePassword(
@@ -776,7 +777,7 @@ internal class UsersImpl(
         withContext(Dispatchers.IO) {
             var headers = emptyMap<String, String>()
 
-            httpClient.delete("/v1/users/oauth/${data.oauthUserRegistrationId}", headers)
+            httpClient.delete("/v1/users/oauth/${RequestPath.encodeParam(data.oauthUserRegistrationId)}", headers)
         }
 
     override fun deleteOAuthRegistration(
@@ -799,7 +800,7 @@ internal class UsersImpl(
         withContext(Dispatchers.IO) {
             var headers = emptyMap<String, String>()
 
-            httpClient.delete("/v1/users/${data.userId}/external_id", headers)
+            httpClient.delete("/v1/users/${RequestPath.encodeParam(data.userId)}/external_id", headers)
         }
 
     override fun deleteExternalId(
@@ -824,7 +825,7 @@ internal class UsersImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/users/${data.userId}/connected_apps", asMap, headers)
+            httpClient.get("/v1/users/${RequestPath.encodeParam(data.userId)}/connected_apps", asMap, headers)
         }
 
     override fun connectedApps(
@@ -846,7 +847,11 @@ internal class UsersImpl(
             var headers = emptyMap<String, String>()
 
             val asJson = moshi.adapter(RevokeRequest::class.java).toJson(data)
-            httpClient.post("/v1/users/${data.userId}/connected_apps/${data.connectedAppId}/revoke", asJson, headers)
+            httpClient.post(
+                "/v1/users/${RequestPath.encodeParam(data.userId)}/connected_apps/${RequestPath.encodeParam(data.connectedAppId)}/revoke",
+                asJson,
+                headers,
+            )
         }
 
     override fun revoke(

@@ -16,6 +16,7 @@ import com.stytch.java.consumer.models.connectedappsclientssecrets.RotateRespons
 import com.stytch.java.consumer.models.connectedappsclientssecrets.RotateStartRequest
 import com.stytch.java.consumer.models.connectedappsclientssecrets.RotateStartResponse
 import com.stytch.java.http.HttpClient
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -124,7 +125,7 @@ internal class SecretsImpl(
             var headers = emptyMap<String, String>()
 
             val asJson = moshi.adapter(RotateStartRequest::class.java).toJson(data)
-            httpClient.post("/v1/connected_apps/clients/${data.clientId}/secrets/rotate/start", asJson, headers)
+            httpClient.post("/v1/connected_apps/clients/${RequestPath.encodeParam(data.clientId)}/secrets/rotate/start", asJson, headers)
         }
 
     override fun rotateStart(
@@ -146,7 +147,7 @@ internal class SecretsImpl(
             var headers = emptyMap<String, String>()
 
             val asJson = moshi.adapter(RotateCancelRequest::class.java).toJson(data)
-            httpClient.post("/v1/connected_apps/clients/${data.clientId}/secrets/rotate/cancel", asJson, headers)
+            httpClient.post("/v1/connected_apps/clients/${RequestPath.encodeParam(data.clientId)}/secrets/rotate/cancel", asJson, headers)
         }
 
     override fun rotateCancel(
@@ -168,7 +169,7 @@ internal class SecretsImpl(
             var headers = emptyMap<String, String>()
 
             val asJson = moshi.adapter(RotateRequest::class.java).toJson(data)
-            httpClient.post("/v1/connected_apps/clients/${data.clientId}/secrets/rotate", asJson, headers)
+            httpClient.post("/v1/connected_apps/clients/${RequestPath.encodeParam(data.clientId)}/secrets/rotate", asJson, headers)
         }
 
     override fun rotate(

@@ -36,6 +36,7 @@ import com.stytch.java.b2b.models.scimconnection.UpdateResponse
 import com.stytch.java.common.InstantAdapter
 import com.stytch.java.common.StytchResult
 import com.stytch.java.http.HttpClient
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -269,7 +270,11 @@ internal class ConnectionImpl(
             }
 
             val asJson = moshi.adapter(UpdateRequest::class.java).toJson(data)
-            httpClient.put("/v1/b2b/scim/${data.organizationId}/connection/${data.connectionId}", asJson, headers)
+            httpClient.put(
+                "/v1/b2b/scim/${RequestPath.encodeParam(data.organizationId)}/connection/${RequestPath.encodeParam(data.connectionId)}",
+                asJson,
+                headers,
+            )
         }
 
     override fun update(
@@ -300,7 +305,10 @@ internal class ConnectionImpl(
                 headers = methodOptions.addHeaders(headers)
             }
 
-            httpClient.delete("/v1/b2b/scim/${data.organizationId}/connection/${data.connectionId}", headers)
+            httpClient.delete(
+                "/v1/b2b/scim/${RequestPath.encodeParam(data.organizationId)}/connection/${RequestPath.encodeParam(data.connectionId)}",
+                headers,
+            )
         }
 
     override fun delete(
@@ -332,7 +340,13 @@ internal class ConnectionImpl(
             }
 
             val asJson = moshi.adapter(RotateStartRequest::class.java).toJson(data)
-            httpClient.post("/v1/b2b/scim/${data.organizationId}/connection/${data.connectionId}/rotate/start", asJson, headers)
+            httpClient.post(
+                "/v1/b2b/scim/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/connection/${RequestPath.encodeParam(data.connectionId)}/rotate/start",
+                asJson,
+                headers,
+            )
         }
 
     override fun rotateStart(
@@ -364,7 +378,13 @@ internal class ConnectionImpl(
             }
 
             val asJson = moshi.adapter(RotateCompleteRequest::class.java).toJson(data)
-            httpClient.post("/v1/b2b/scim/${data.organizationId}/connection/${data.connectionId}/rotate/complete", asJson, headers)
+            httpClient.post(
+                "/v1/b2b/scim/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/connection/${RequestPath.encodeParam(data.connectionId)}/rotate/complete",
+                asJson,
+                headers,
+            )
         }
 
     override fun rotateComplete(
@@ -396,7 +416,13 @@ internal class ConnectionImpl(
             }
 
             val asJson = moshi.adapter(RotateCancelRequest::class.java).toJson(data)
-            httpClient.post("/v1/b2b/scim/${data.organizationId}/connection/${data.connectionId}/rotate/cancel", asJson, headers)
+            httpClient.post(
+                "/v1/b2b/scim/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/connection/${RequestPath.encodeParam(data.connectionId)}/rotate/cancel",
+                asJson,
+                headers,
+            )
         }
 
     override fun rotateCancel(
@@ -431,7 +457,11 @@ internal class ConnectionImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/scim/${data.organizationId}/connection/${data.connectionId}", asMap, headers)
+            httpClient.get(
+                "/v1/b2b/scim/${RequestPath.encodeParam(data.organizationId)}/connection/${RequestPath.encodeParam(data.connectionId)}",
+                asMap,
+                headers,
+            )
         }
 
     override fun getGroups(
@@ -463,7 +493,7 @@ internal class ConnectionImpl(
             }
 
             val asJson = moshi.adapter(CreateRequest::class.java).toJson(data)
-            httpClient.post("/v1/b2b/scim/${data.organizationId}/connection", asJson, headers)
+            httpClient.post("/v1/b2b/scim/${RequestPath.encodeParam(data.organizationId)}/connection", asJson, headers)
         }
 
     override fun create(
@@ -498,7 +528,7 @@ internal class ConnectionImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/scim/${data.organizationId}/connection", asMap, headers)
+            httpClient.get("/v1/b2b/scim/${RequestPath.encodeParam(data.organizationId)}/connection", asMap, headers)
         }
 
     override fun get(

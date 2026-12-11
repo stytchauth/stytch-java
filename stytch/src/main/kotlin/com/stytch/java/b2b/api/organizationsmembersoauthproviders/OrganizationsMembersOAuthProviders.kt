@@ -19,6 +19,7 @@ import com.stytch.java.b2b.models.organizationsmembersoauthproviders.SlackRespon
 import com.stytch.java.common.InstantAdapter
 import com.stytch.java.common.StytchResult
 import com.stytch.java.http.HttpClient
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -190,7 +191,13 @@ internal class OAuthProvidersImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}/oauth_providers/google", asMap, headers)
+            httpClient.get(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/${RequestPath.encodeParam(data.memberId)}/oauth_providers/google",
+                asMap,
+                headers,
+            )
         }
 
     override fun google(
@@ -216,7 +223,9 @@ internal class OAuthProvidersImpl(
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
             httpClient.get(
-                "/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}/oauth_providers/microsoft",
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/${RequestPath.encodeParam(data.memberId)}/oauth_providers/microsoft",
                 asMap,
                 headers,
             )
@@ -244,7 +253,13 @@ internal class OAuthProvidersImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}/oauth_providers/slack", asMap, headers)
+            httpClient.get(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/${RequestPath.encodeParam(data.memberId)}/oauth_providers/slack",
+                asMap,
+                headers,
+            )
         }
 
     override fun slack(
@@ -269,7 +284,13 @@ internal class OAuthProvidersImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}/oauth_providers/hubspot", asMap, headers)
+            httpClient.get(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/${RequestPath.encodeParam(data.memberId)}/oauth_providers/hubspot",
+                asMap,
+                headers,
+            )
         }
 
     override fun hubspot(
@@ -294,7 +315,13 @@ internal class OAuthProvidersImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}/oauth_providers/github", asMap, headers)
+            httpClient.get(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/${RequestPath.encodeParam(data.memberId)}/oauth_providers/github",
+                asMap,
+                headers,
+            )
         }
 
     override fun github(

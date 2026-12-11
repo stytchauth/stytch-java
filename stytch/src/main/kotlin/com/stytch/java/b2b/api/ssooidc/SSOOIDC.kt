@@ -16,6 +16,7 @@ import com.stytch.java.b2b.models.ssooidc.UpdateConnectionResponse
 import com.stytch.java.common.InstantAdapter
 import com.stytch.java.common.StytchResult
 import com.stytch.java.http.HttpClient
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -162,7 +163,7 @@ internal class OIDCImpl(
             }
 
             val asJson = moshi.adapter(CreateConnectionRequest::class.java).toJson(data)
-            httpClient.post("/v1/b2b/sso/oidc/${data.organizationId}", asJson, headers)
+            httpClient.post("/v1/b2b/sso/oidc/${RequestPath.encodeParam(data.organizationId)}", asJson, headers)
         }
 
     override fun createConnection(
@@ -194,7 +195,13 @@ internal class OIDCImpl(
             }
 
             val asJson = moshi.adapter(UpdateConnectionRequest::class.java).toJson(data)
-            httpClient.put("/v1/b2b/sso/oidc/${data.organizationId}/connections/${data.connectionId}", asJson, headers)
+            httpClient.put(
+                "/v1/b2b/sso/oidc/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/connections/${RequestPath.encodeParam(data.connectionId)}",
+                asJson,
+                headers,
+            )
         }
 
     override fun updateConnection(

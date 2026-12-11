@@ -13,6 +13,7 @@ import com.stytch.java.b2b.models.organizationsmembersconnectedapps.RevokeRespon
 import com.stytch.java.common.InstantAdapter
 import com.stytch.java.common.StytchResult
 import com.stytch.java.http.HttpClient
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -72,7 +73,9 @@ internal class ConnectedAppsImpl(
 
             val asJson = moshi.adapter(RevokeRequest::class.java).toJson(data)
             httpClient.post(
-                "/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}/connected_apps/${data.connectedAppId}/revoke",
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/${RequestPath.encodeParam(data.memberId)}/connected_apps/${RequestPath.encodeParam(data.connectedAppId)}/revoke",
                 asJson,
                 headers,
             )

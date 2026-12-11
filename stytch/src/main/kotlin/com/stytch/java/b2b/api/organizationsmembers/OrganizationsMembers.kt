@@ -57,6 +57,7 @@ import com.stytch.java.b2b.models.organizationsmembers.UpdateResponse
 import com.stytch.java.common.InstantAdapter
 import com.stytch.java.common.StytchResult
 import com.stytch.java.http.HttpClient
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -649,7 +650,11 @@ internal class MembersImpl(
             }
 
             val asJson = moshi.adapter(UpdateRequest::class.java).toJson(data)
-            httpClient.put("/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}", asJson, headers)
+            httpClient.put(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(data.organizationId)}/members/${RequestPath.encodeParam(data.memberId)}",
+                asJson,
+                headers,
+            )
         }
 
     override fun update(
@@ -680,7 +685,10 @@ internal class MembersImpl(
                 headers = methodOptions.addHeaders(headers)
             }
 
-            httpClient.delete("/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}", headers)
+            httpClient.delete(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(data.organizationId)}/members/${RequestPath.encodeParam(data.memberId)}",
+                headers,
+            )
         }
 
     override fun delete(
@@ -712,7 +720,13 @@ internal class MembersImpl(
             }
 
             val asJson = moshi.adapter(ReactivateRequest::class.java).toJson(data)
-            httpClient.put("/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}/reactivate", asJson, headers)
+            httpClient.put(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/${RequestPath.encodeParam(data.memberId)}/reactivate",
+                asJson,
+                headers,
+            )
         }
 
     override fun reactivate(
@@ -743,7 +757,12 @@ internal class MembersImpl(
                 headers = methodOptions.addHeaders(headers)
             }
 
-            httpClient.delete("/v1/b2b/organizations/${data.organizationId}/members/mfa_phone_numbers/${data.memberId}", headers)
+            httpClient.delete(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/mfa_phone_numbers/${RequestPath.encodeParam(data.memberId)}",
+                headers,
+            )
         }
 
     override fun deleteMFAPhoneNumber(
@@ -774,7 +793,12 @@ internal class MembersImpl(
                 headers = methodOptions.addHeaders(headers)
             }
 
-            httpClient.delete("/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}/totp", headers)
+            httpClient.delete(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/${RequestPath.encodeParam(data.memberId)}/totp",
+                headers,
+            )
         }
 
     override fun deleteTOTP(
@@ -837,7 +861,12 @@ internal class MembersImpl(
                 headers = methodOptions.addHeaders(headers)
             }
 
-            httpClient.delete("/v1/b2b/organizations/${data.organizationId}/members/passwords/${data.memberPasswordId}", headers)
+            httpClient.delete(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/passwords/${RequestPath.encodeParam(data.memberPasswordId)}",
+                headers,
+            )
         }
 
     override fun deletePassword(
@@ -866,7 +895,7 @@ internal class MembersImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/organizations/members/dangerously_get/${data.memberId}", asMap, headers)
+            httpClient.get("/v1/b2b/organizations/members/dangerously_get/${RequestPath.encodeParam(data.memberId)}", asMap, headers)
         }
 
     override fun dangerouslyGet(
@@ -891,7 +920,13 @@ internal class MembersImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}/oidc_providers", asMap, headers)
+            httpClient.get(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/${RequestPath.encodeParam(data.memberId)}/oidc_providers",
+                asMap,
+                headers,
+            )
         }
 
     override fun oidcProviders(
@@ -919,7 +954,13 @@ internal class MembersImpl(
             }
 
             val asJson = moshi.adapter(UnlinkRetiredEmailRequest::class.java).toJson(data)
-            httpClient.post("/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}/unlink_retired_email", asJson, headers)
+            httpClient.post(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/${RequestPath.encodeParam(data.memberId)}/unlink_retired_email",
+                asJson,
+                headers,
+            )
         }
 
     override fun unlinkRetiredEmail(
@@ -951,7 +992,13 @@ internal class MembersImpl(
             }
 
             val asJson = moshi.adapter(StartEmailUpdateRequest::class.java).toJson(data)
-            httpClient.post("/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}/start_email_update", asJson, headers)
+            httpClient.post(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/${RequestPath.encodeParam(data.memberId)}/start_email_update",
+                asJson,
+                headers,
+            )
         }
 
     override fun startEmailUpdate(
@@ -986,7 +1033,13 @@ internal class MembersImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}/connected_apps", asMap, headers)
+            httpClient.get(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/${RequestPath.encodeParam(data.memberId)}/connected_apps",
+                asMap,
+                headers,
+            )
         }
 
     override fun getConnectedApps(
@@ -1017,7 +1070,12 @@ internal class MembersImpl(
                 headers = methodOptions.addHeaders(headers)
             }
 
-            httpClient.delete("/v1/b2b/organizations/${data.organizationId}/members/${data.memberId}/external_id", headers)
+            httpClient.delete(
+                "/v1/b2b/organizations/${RequestPath.encodeParam(
+                    data.organizationId,
+                )}/members/${RequestPath.encodeParam(data.memberId)}/external_id",
+                headers,
+            )
         }
 
     override fun deleteExternalId(
@@ -1049,7 +1107,7 @@ internal class MembersImpl(
             }
 
             val asJson = moshi.adapter(CreateRequest::class.java).toJson(data)
-            httpClient.post("/v1/b2b/organizations/${data.organizationId}/members", asJson, headers)
+            httpClient.post("/v1/b2b/organizations/${RequestPath.encodeParam(data.organizationId)}/members", asJson, headers)
         }
 
     override fun create(
@@ -1078,7 +1136,7 @@ internal class MembersImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/organizations/${data.organizationId}/member", asMap, headers)
+            httpClient.get("/v1/b2b/organizations/${RequestPath.encodeParam(data.organizationId)}/member", asMap, headers)
         }
 
     override fun get(

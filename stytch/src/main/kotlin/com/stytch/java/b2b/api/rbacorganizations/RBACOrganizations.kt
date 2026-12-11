@@ -16,6 +16,7 @@ import com.stytch.java.b2b.models.rbacorganizations.SetOrgPolicyResponse
 import com.stytch.java.common.InstantAdapter
 import com.stytch.java.common.StytchResult
 import com.stytch.java.http.HttpClient
+import com.stytch.java.http.RequestPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -214,7 +215,7 @@ internal class OrganizationsImpl(
             val type = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
             val adapter: JsonAdapter<Map<String, Any>> = moshi.adapter(type)
             val asMap = adapter.fromJson(asJson) ?: emptyMap()
-            httpClient.get("/v1/b2b/rbac/organizations/${data.organizationId}", asMap, headers)
+            httpClient.get("/v1/b2b/rbac/organizations/${RequestPath.encodeParam(data.organizationId)}", asMap, headers)
         }
 
     override fun getOrgPolicy(
@@ -236,7 +237,7 @@ internal class OrganizationsImpl(
             var headers = emptyMap<String, String>()
 
             val asJson = moshi.adapter(SetOrgPolicyRequest::class.java).toJson(data)
-            httpClient.put("/v1/b2b/rbac/organizations/${data.organizationId}", asJson, headers)
+            httpClient.put("/v1/b2b/rbac/organizations/${RequestPath.encodeParam(data.organizationId)}", asJson, headers)
         }
 
     override fun setOrgPolicy(
