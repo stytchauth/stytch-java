@@ -24,6 +24,7 @@ jobs:
 
       - name: Check for version.gradle.kts diff
         id: diff
+        if: github.event_name == 'push'
         env:
           BASE_SHA: ${{ github.event.before }}
           HEAD_SHA: ${{ github.sha }}
@@ -35,23 +36,23 @@ jobs:
             echo "diff=1" >> $GITHUB_OUTPUT
           fi
       - name: Clean
-        if: steps.diff.outputs.diff != 0 || ${{ github.event_name == 'workflow_dispatch' }}
+        if: steps.diff.outputs.diff != 0 || github.event_name == 'workflow_dispatch'
         run: ./gradlew clean
 
       - name: Release build
-        if: steps.diff.outputs.diff != 0 || ${{ github.event_name == 'workflow_dispatch' }}
+        if: steps.diff.outputs.diff != 0 || github.event_name == 'workflow_dispatch'
         run: ./gradlew assemble
 
       - name: Source jar
-        if: steps.diff.outputs.diff != 0 || ${{ github.event_name == 'workflow_dispatch' }}
+        if: steps.diff.outputs.diff != 0 || github.event_name == 'workflow_dispatch'
         run: ./gradlew kotlinSourcesJar
 
       - name: Publish
-        if: steps.diff.outputs.diff != 0 || ${{ github.event_name == 'workflow_dispatch' }}
+        if: steps.diff.outputs.diff != 0 || github.event_name == 'workflow_dispatch'
         run: ./gradlew publish
 
       - name: Deploy
-        if: steps.diff.outputs.diff != 0 || ${{ github.event_name == 'workflow_dispatch' }}
+        if: steps.diff.outputs.diff != 0 || github.event_name == 'workflow_dispatch'
         run: ./gradlew jreleaserDeploy
         env:
           JRELEASER_MAVENCENTRAL_USERNAME: ${{ secrets.JRELEASER_MAVENCENTRAL_USERNAME }}
