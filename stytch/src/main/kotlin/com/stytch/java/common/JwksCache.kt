@@ -27,7 +27,7 @@ internal class JwksCache(
 
     companion object {
         private const val DEFAULT_CACHE_DURATION_SECONDS = 3600L // 1 hour fallback
-        private const val REFRESH_REPRIEVE_THRESHOLD_SECONDS = 300L // 5 min throttle for manual refresh calls
+        private const val REFRESH_REPRIEVE_THRESHOLD_MS = 30000L // 30 seconds between refresh() calls
         private const val BACKGROUND_REFRESH_INTERVAL_MS = 600000L // 10 minutes (more frequent than 15 min cache expiration)
     }
 
@@ -36,8 +36,9 @@ internal class JwksCache(
         httpsJwks.apply {
             // Fallback cache duration if no cache-control headers (Stytch returns max-age=900)
             setDefaultCacheDuration(DEFAULT_CACHE_DURATION_SECONDS)
-            // Prevent rapid consecutive refresh() calls within 5 minutes
-            setRefreshReprieveThreshold(REFRESH_REPRIEVE_THRESHOLD_SECONDS)
+            // refresh() keeps using the cache if the last fetch was within this time. jose4j calls refresh()
+            // when a JWT's kid is not in the cache.
+            setRefreshReprieveThreshold(REFRESH_REPRIEVE_THRESHOLD_MS)
         }
     }
 
