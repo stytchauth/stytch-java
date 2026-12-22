@@ -12,6 +12,7 @@ repositories {
 }
 
 dependencies {
+    implementation(libs.bouncycastle)
     implementation(libs.coroutines)
     implementation(libs.coroutines.jdk8)
     implementation(libs.jose4j)
@@ -28,6 +29,17 @@ dependencies {
 kotlin {
     jvmToolchain(11)
     explicitApi()
+}
+
+// Runs the tests on another JDK: ./gradlew :stytch:test -PtestJavaVersion=25
+providers.gradleProperty("testJavaVersion").orNull?.let { testJavaVersion ->
+    tasks.test {
+        javaLauncher.set(
+            javaToolchains.launcherFor {
+                languageVersion.set(JavaLanguageVersion.of(testJavaVersion))
+            },
+        )
+    }
 }
 
 val dokkaJavadoc by tasks.getting(org.jetbrains.dokka.gradle.DokkaTask::class)

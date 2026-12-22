@@ -21,3 +21,22 @@ jobs:
         with:
           arguments: runOnGitHub
 
+  # Java 24 and later verify ML-DSA-44 with the JDK's own implementation instead of Bouncy Castle.
+  # Only these tests run on Java 25, because the version of mockk that the other tests use hangs on it.
+  test-java-25:
+    runs-on: ubuntu-latest-public
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v3
+      # The last version listed is the one that runs Gradle.
+      - uses: actions/setup-java@v3
+        with:
+          distribution: zulu
+          java-version: |
+            11
+            25
+            17
+      - uses: gradle/gradle-build-action@v2.4.2
+        with:
+          arguments: :stytch:test --tests *MLDSAJwtTest -PtestJavaVersion=25 -Porg.gradle.java.installations.fromEnv=JAVA_HOME_11_X64,JAVA_HOME_25_X64

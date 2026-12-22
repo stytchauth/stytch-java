@@ -22,7 +22,7 @@ internal class JwksCache(
 ) {
     private val job = SupervisorJob(coroutineScope.coroutineContext[Job])
     private val scope = CoroutineScope(coroutineScope.coroutineContext + job)
-    private val httpsJwks = HttpsJwks(location)
+    private val httpsJwks: HttpsJwks = StytchJwks(location)
     private var backgroundRefreshStarted = false
 
     companion object {
