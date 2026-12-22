@@ -9,7 +9,7 @@ Check out our Java example app [here](https://github.com/stytchauth/stytch-java-
 ## Install
 
 ```
-implementation("com.stytch.java:sdk:6.0.0")
+implementation("com.stytch.java:sdk:12.0.0")
 ```
 
 ## Usage
@@ -205,6 +205,12 @@ if (response instanceof StytchResult.Error) {
     System.out.println(((StytchResult.Success<LoginOrSignupResponse>) response).getValue());
 }
 ```
+
+## Verifying JWTs locally
+
+Local JWT verification (`m2m.authenticateToken`, `sessions.authenticateJwt`, and `sessions.authenticateJwtLocal`) accepts tokens signed with RS256 or ML-DSA-44, and rejects every other algorithm.
+
+ML-DSA-44 works on every Java version that the SDK supports (Java 11 and later). On Java 24 and later, the SDK uses the ML-DSA implementation that comes with Java. On older versions, it uses Bouncy Castle, which is a dependency of the SDK. The SDK does not register Bouncy Castle as a security provider in your application.
 
 ## Handling Errors
 

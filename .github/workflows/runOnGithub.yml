@@ -9,15 +9,34 @@ jobs:
   gradle:
     runs-on: ubuntu-latest-public
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-java@v3
+      - uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
+      - uses: actions/setup-java@e9fbacdec3bb3b6036605a3e6f7995d66773a8c6 # v3.14.2
         with:
           distribution: zulu
           java-version: 17
 
       # Execute Gradle commands in GitHub Actions workflows
       # => https://github.com/marketplace/actions/gradle-command
-      - uses: gradle/gradle-build-action@v2.4.2
+      - uses: gradle/gradle-build-action@749f47bda3e44aa060e82d7b3ef7e40d953bd629 # v2.4.2
         with:
           arguments: runOnGitHub
 
+  # Java 24 and later verify ML-DSA-44 with the JDK's own implementation instead of Bouncy Castle.
+  # Only these tests run on Java 25, because the version of mockk that the other tests use hangs on it.
+  test-java-25:
+    runs-on: ubuntu-latest-public
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
+      # The last version listed is the one that runs Gradle.
+      - uses: actions/setup-java@e9fbacdec3bb3b6036605a3e6f7995d66773a8c6 # v3.14.2
+        with:
+          distribution: zulu
+          java-version: |
+            11
+            25
+            17
+      - uses: gradle/gradle-build-action@749f47bda3e44aa060e82d7b3ef7e40d953bd629 # v2.4.2
+        with:
+          arguments: :stytch:test --tests *MLDSAJwtTest -PtestJavaVersion=25 -Porg.gradle.java.installations.fromEnv=JAVA_HOME_11_X64,JAVA_HOME_25_X64
