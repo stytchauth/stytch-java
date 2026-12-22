@@ -1,6 +1,7 @@
 package com.stytch.java.common
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.advanceTimeBy
@@ -23,10 +24,11 @@ import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 internal class JwksCacheTest {
     private val testCaches = mutableListOf<JwksCache>()
     private val testScopes = mutableListOf<CoroutineScope>()
-    private val rsaKey = RsaJwkGenerator.generateJwk(2048).apply { keyId = "k1" }
+    private val rsaKey by lazy { RsaJwkGenerator.generateJwk(2048).apply { keyId = "k1" } }
     private val server =
         MockWebServer().apply {
             dispatcher =
@@ -154,7 +156,9 @@ internal class JwksCacheTest {
 
             repeat(2) { refreshes ->
                 setCacheAge(httpsJwks, seconds = 600)
-                advanceTimeBy(600_001)
+                advanceTimeBy(599_999)
+                assertEquals(refreshes + 1, server.requestCount)
+                advanceTimeBy(2)
                 assertEquals(refreshes + 2, server.requestCount)
             }
         }
