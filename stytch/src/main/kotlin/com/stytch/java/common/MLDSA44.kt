@@ -1,8 +1,9 @@
 package com.stytch.java.common
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider
-import java.security.InvalidKeyException
+import java.security.GeneralSecurityException
 import java.security.KeyFactory
+import java.security.NoSuchAlgorithmException
 import java.security.Provider
 import java.security.PublicKey
 import java.security.Security
@@ -13,7 +14,7 @@ import java.security.spec.X509EncodedKeySpec
 /** ML-DSA-44 signature verification (pure mode, empty context), as used by JWS in RFC 9964. */
 internal object MLDSA44 {
     const val ALGORITHM = "ML-DSA-44"
-    private const val PUBLIC_KEY_BYTES = 1312
+    const val PUBLIC_KEY_BYTES = 1312
 
     // SubjectPublicKeyInfo header for an ML-DSA-44 key (OID 2.16.840.1.101.3.4.3.17) with a 1312-byte BIT STRING.
     private val spkiPrefix =
@@ -46,23 +47,26 @@ internal object MLDSA44 {
     // instead of being registered, so that the SDK does not change the application's list of providers.
     private val provider: Provider by lazy {
         Security.getProviders(mapOf("KeyFactory.$ALGORITHM" to "", "Signature.$ALGORITHM" to ""))?.firstOrNull()
-            ?: BouncyCastleProvider()
+            ?: BouncyCastle.newProvider()
+    }
+
+    // Kept apart so that a missing Bouncy Castle only fails when it is needed, and not when MLDSA44 is loaded.
+    private object BouncyCastle {
+        fun newProvider(): Provider = BouncyCastleProvider()
     }
 
     fun publicKey(rawKey: ByteArray): PublicKey {
-        if (rawKey.size != PUBLIC_KEY_BYTES) {
-            throw InvalidKeyException("$ALGORITHM public key must be $PUBLIC_KEY_BYTES bytes, got ${rawKey.size}")
-        }
-        return KeyFactory.getInstance(ALGORITHM, provider).generatePublic(X509EncodedKeySpec(spkiPrefix + rawKey))
+        val keyFactory = requireMLDSA { KeyFactory.getInstance(ALGORITHM, provider) }
+        return keyFactory.generatePublic(X509EncodedKeySpec(spkiPrefix + rawKey))
     }
 
     fun verify(
-        publicKey: PublicKey,
+        rawPublicKey: ByteArray,
         data: ByteArray,
         signature: ByteArray,
     ): Boolean {
-        val verifier = Signature.getInstance(ALGORITHM, provider)
-        verifier.initVerify(publicKey)
+        val verifier = requireMLDSA { Signature.getInstance(ALGORITHM, provider) }
+        verifier.initVerify(publicKey(rawPublicKey))
         verifier.update(data)
         return try {
             verifier.verify(signature)
@@ -71,4 +75,20 @@ internal object MLDSA44 {
             false
         }
     }
+
+    /** Explains what to fix when Bouncy Castle is needed but is missing, or is too old to support ML-DSA. */
+    private fun <T> requireMLDSA(getInstance: () -> T): T =
+        try {
+            getInstance()
+        } catch (e: LinkageError) {
+            throw missingMLDSA(e)
+        } catch (e: NoSuchAlgorithmException) {
+            throw missingMLDSA(e)
+        }
+
+    private fun missingMLDSA(cause: Throwable) =
+        GeneralSecurityException(
+            "$ALGORITHM needs Java 24 or later, or Bouncy Castle (org.bouncycastle:bcprov-jdk18on) 1.87 or later",
+            cause,
+        )
 }

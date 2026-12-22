@@ -1,5 +1,8 @@
 package com.stytch.java.common
 
+import com.stytch.java.consumer.StytchClient
+import com.stytch.java.consumer.models.m2m.AuthenticateTokenRequest
+import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -122,6 +125,8 @@ internal object MLDSAFixtures {
 internal class JwksServer(
     @Volatile var keys: List<Map<String, Any>> = MLDSAFixtures.jwks,
 ) : AutoCloseable {
+    /** Replaces the whole response body when it is set. */
+    @Volatile var body: String? = null
     private val requests = AtomicInteger()
     private val server =
         MockWebServer().apply {
@@ -131,7 +136,7 @@ internal class JwksServer(
                         requests.incrementAndGet()
                         return MockResponse()
                             .setHeader("cache-control", "public, max-age=900")
-                            .setBody(JsonUtil.toJson(mapOf("keys" to keys)))
+                            .setBody(body ?: JsonUtil.toJson(mapOf("keys" to keys)))
                     }
                 }
             start()
@@ -142,5 +147,35 @@ internal class JwksServer(
 
     override fun close() {
         server.shutdown()
+    }
+}
+
+/** Calls a public method and returns its result as text, so that it can run in another class loader. */
+internal class AuthenticateToken : (String, String, String) -> String {
+    override fun invoke(
+        projectId: String,
+        apiBaseUrl: String,
+        jwt: String,
+    ): String =
+        StytchClient(projectId, "secret", OptionalClientConfig(apiBaseUrl = apiBaseUrl)).use {
+            runBlocking { it.m2m.authenticateToken(AuthenticateTokenRequest(jwt)) }.toString()
+        }
+}
+
+/** Loads its own copy of the SDK, which cannot find Bouncy Castle. */
+internal class WithoutBouncyCastle : ClassLoader(WithoutBouncyCastle::class.java.classLoader) {
+    override fun loadClass(
+        name: String,
+        resolve: Boolean,
+    ): Class<*> {
+        if (name.startsWith("org.bouncycastle.")) throw ClassNotFoundException(name)
+        if (!name.startsWith("com.stytch.")) return super.loadClass(name, resolve)
+        return synchronized(getClassLoadingLock(name)) {
+            findLoadedClass(name) ?: run {
+                val stream = parent.getResourceAsStream(name.replace('.', '/') + ".class") ?: throw ClassNotFoundException(name)
+                val bytes = stream.use { it.readBytes() }
+                defineClass(name, bytes, 0, bytes.size)
+            }
+        }
     }
 }

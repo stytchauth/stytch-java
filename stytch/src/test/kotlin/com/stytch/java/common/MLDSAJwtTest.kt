@@ -17,9 +17,12 @@ import org.jose4j.jwk.HttpsJwks
 import org.jose4j.jwt.consumer.ErrorCodes
 import org.jose4j.jwt.consumer.InvalidJwtException
 import org.jose4j.jwt.consumer.InvalidJwtSignatureException
+import org.jose4j.lang.InvalidAlgorithmException
+import org.jose4j.lang.JoseException
 import org.jose4j.lang.UnresolvableKeyException
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.security.Security
@@ -139,9 +142,10 @@ internal class MLDSAJwtTest {
 
     @Test
     fun `rejects algorithms other than RS256 and ML-DSA-44`() {
-        rejection(authenticateToken(sign(claims(), "RS384")))
-        val none = MLDSAFixtures.encode(mapOf("alg" to "none"))
-        rejection(authenticateToken("$none.${MLDSAFixtures.encode(claims())}."))
+        val error = rejection(authenticateToken(sign(claims(), "RS384")))
+        assertTrue("$error", error is InvalidJwtException && error.cause is InvalidAlgorithmException)
+        val none = MLDSAFixtures.encode(mapOf("alg" to "none", "kid" to MLDSAFixtures.rsaJwk["kid"]))
+        assertNoKeyFound("$none.${MLDSAFixtures.encode(claims())}.")
     }
 
     @Test
@@ -152,7 +156,9 @@ internal class MLDSAJwtTest {
     @Test
     fun `rejects a token with a critical header that is not understood`() {
         algorithms.forEach { alg ->
-            rejection(authenticateToken(sign(claims(), alg, mapOf("crit" to listOf("example"), "example" to true))))
+            val jwt = sign(claims(), alg, mapOf("crit" to listOf("example"), "example" to true))
+            val error = rejection(authenticateToken(jwt))
+            assertTrue("$error", error is InvalidJwtException && "critical" in "${error.cause?.message}".lowercase())
         }
     }
 
@@ -160,7 +166,8 @@ internal class MLDSAJwtTest {
     fun `rejects malformed tokens`() {
         val (header, payload, _) = token("valid_mldsa").split(".")
         listOf("", "a", "a.b.c", header, "$header.$payload", "$header.$payload.a.b.c").forEach {
-            rejection(authenticateToken(it))
+            val error = rejection(authenticateToken(it))
+            assertTrue("$error", error is InvalidJwtException)
         }
     }
 
@@ -284,6 +291,22 @@ internal class MLDSAJwtTest {
     }
 
     @Test
+    fun `the first call can be for an ML-DSA-44 token`() {
+        verify(jwks(refreshReprieveMillis = 60_000), token("valid_mldsa"))
+        assertEquals(1, server.fetches)
+    }
+
+    @Test
+    fun `an invalid JWKS response keeps the current keys`() {
+        val jwks = jwks(refreshReprieveMillis = 0)
+        verify(jwks, token("valid_rs256"))
+        server.body = """{"error":"x"}"""
+        assertThrows(JoseException::class.java) { jwks.refresh() }
+        verify(jwks, token("valid_rs256"))
+        verify(jwks, token("valid_mldsa"))
+    }
+
+    @Test
     fun `an unknown kid does not refetch the JWKS while it is fresh`() {
         val jwks = jwks(refreshReprieveMillis = 60_000)
         algorithms.forEach { alg ->
@@ -324,6 +347,25 @@ internal class MLDSAJwtTest {
         val key = MLDSA44.publicKey(Base64Url.decode(MLDSAFixtures.akpJwk["pub"] as String))
         val isBouncyCastle = key.javaClass.name.startsWith("org.bouncycastle.")
         assertEquals(Runtime.version().feature() < 24, isBouncyCastle)
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    @Test
+    fun `RS256 does not need Bouncy Castle, and ML-DSA-44 explains when it is missing`() {
+        val authenticateToken =
+            WithoutBouncyCastle()
+                .loadClass(AuthenticateToken::class.java.name)
+                .getDeclaredConstructor()
+                .newInstance() as (String, String, String) -> String
+
+        val rs256 = authenticateToken(projectId, server.url, token("valid_rs256"))
+        assertTrue(rs256, rs256.startsWith("Success"))
+        val mldsa = authenticateToken(projectId, server.url, token("valid_mldsa"))
+        if (Runtime.version().feature() < 24) {
+            assertTrue(mldsa, mldsa.startsWith("Error") && "bcprov-jdk18on" in mldsa)
+        } else {
+            assertTrue(mldsa, mldsa.startsWith("Success"))
+        }
     }
 
     @Test

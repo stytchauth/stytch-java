@@ -17,7 +17,6 @@ import org.jose4j.jwx.JsonWebStructure
 import org.jose4j.keys.resolvers.HttpsJwksVerificationKeyResolver
 import org.jose4j.lang.JoseException
 import org.jose4j.lang.UnresolvableKeyException
-import java.security.PublicKey
 import java.util.Date
 
 internal data class ParsedJWTClaims(
@@ -99,6 +98,9 @@ private fun isMLDSA(jwt: String): Boolean =
 /**
  * Verifies the signature of an ML-DSA-44 JWT, which jose4j does not support, and returns its claims.
  * The claims are only parsed after the signature is verified.
+ *
+ * jose4j can be extended with new algorithms, but its registry is shared by the whole JVM, so adding
+ * ML-DSA-44 there would also change how the application's own use of jose4j behaves.
  */
 private fun verifyMLDSASignature(
     jwt: String,
@@ -126,16 +128,21 @@ private fun verifyMLDSASignature(
     }
 }
 
-/** Refreshes the JWKS once for an unknown kid, like [HttpsJwksVerificationKeyResolver] does. */
+/**
+ * Refreshes the JWKS once for an unknown kid, like [HttpsJwksVerificationKeyResolver] does.
+ *
+ * A kid is required, so that the JWT says exactly which key signed it. jose4j does not require one for RS256,
+ * and picks a key by its type instead.
+ */
 private fun findMLDSAKey(
     kid: String?,
     jwksClient: HttpsJwks,
-): PublicKey {
+): ByteArray {
     if (kid == null) {
         throw UnresolvableKeyException("${MLDSA44.ALGORITHM} JWT has no kid header")
     }
 
-    fun find() = jwksClient.jsonWebKeys.firstOrNull { it is MLDSAJsonWebKey && it.keyId == kid }?.key as PublicKey?
+    fun find() = (jwksClient as? StytchJwks)?.mldsaKey(kid)
 
     return find()
         ?: jwksClient.refresh().let { find() }
